@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $(T,c)$ be a tournament on $n$ vertices with a vertex colouring $c:V(T)\\to\\{B,R\\}$.",
+      "id": "vertex-colouring",
+      "lean_fragment": "structure SikoraKucColouredTournament (n : Nat) where\n  arc : Fin n → Fin n → Prop\n  loopless : ∀ v, ¬ arc v v\n  exactlyOneArc : ∀ u v, u ≠ v →\n    (arc u v ∧ ¬ arc v u) ∨ (arc v u ∧ ¬ arc u v)\n  colour : Fin n → Bool",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A set of $m$ vertices is transitive if it admits an order $x_1,\\ldots,x_m$ in which $x_i\\to x_j$ whenever $i<j$. The arcs determine this order uniquely.",
+      "id": "transitive-order",
+      "lean_fragment": "  ∃ order : Fin vertices.length → Fin n,\n    (∀ v : Fin n, v ∈ vertices ↔ ∃ i, order i = v) ∧\n    (∀ i j : Fin vertices.length, i.val < j.val → T.arc (order i) (order j)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The set is alternating if $c(x_i)\\ne c(x_{i+1})$ for every $1\\le i<m$. Either colour may come first.",
+      "id": "alternation-and-first-colour",
+      "lean_fragment": "    (∀ i j : Fin vertices.length, j.val = i.val + 1 →\n      T.colour (order i) ≠ T.colour (order j))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\operatorname{alt}_m(T,c)$ for the number of these sets",
+      "id": "alternating-count",
+      "lean_fragment": "noncomputable def sikoraKucAlternatingCount {n : Nat} (m : Nat)\n    (T : SikoraKucColouredTournament n) : Nat :=\n  ((sikoraKucVertexSets n m).filter (fun vertices =>\n    @decide (sikoraKucAlternating T vertices)\n      (Classical.propDecidable (sikoraKucAlternating T vertices)))).length",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\operatorname{alt}_m(T,c)$ for the number of these sets and, for $n\\ge m$, let\n$$\n\\delta_m(T,c)=\\frac{\\operatorname{alt}_m(T,c)}{\\binom{n}{m}}.\n$$",
+      "id": "density-denominator",
+      "lean_fragment": "def sikoraKucSubsetsOfSize {α : Type} : List α → Nat → List (List α)\n  | _, 0 => [[]]\n  | [], Nat.succ _ => []\n  | vertex :: rest, Nat.succ size =>\n    sikoraKucSubsetsOfSize rest (Nat.succ size) ++\n      (sikoraKucSubsetsOfSize rest size).map (List.cons vertex)\n\ndef sikoraKucVertexSets (n m : Nat) : List (List (Fin n)) :=\n  sikoraKucSubsetsOfSize (List.ofFn (fun i : Fin n => i)) m",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "**Question 9.2(b).** Is the maximum limiting density of alternating transitive $m$-sets in 2-coloured tournaments equal to $2^{1-m}$ for every $m$?\n\nEquivalently, for each fixed integer $m\\ge 1$ and each $\\varepsilon>0$, the question asks whether both of the following hold.",
+      "id": "fixed-size-exact-limit",
+      "lean_fragment": "-- At each fixed m, use the error 1/k and clear the positive denominators.\ndef wishpool_target_prop : Prop :=\n  ∀ m : Nat, 0 < m →\n    let scale : Nat := 2 ^ (m - 1)\n    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∀ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * scale * sikoraKucAlternatingCount m T ≤ (k + scale) * total) ∧\n    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∃ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * total ≤ k * scale * sikoraKucAlternatingCount m T + scale * total)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- **Upper bound.** For all sufficiently large $n$, every such $(T,c)$ on $n$ vertices satisfies $\\delta_m(T,c)\\le 2^{1-m}+\\varepsilon$.",
+      "id": "eventual-upper-bound",
+      "lean_fragment": "    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∀ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * scale * sikoraKucAlternatingCount m T ≤ (k + scale) * total)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- **Approachability.** For all sufficiently large $n$, some such $(T,c)$ on $n$ vertices satisfies $\\delta_m(T,c)\\ge 2^{1-m}-\\varepsilon$.\n\nFor approachability, take a transitive tournament and give each vertex an independent fair colour. Each fixed $m$-set has two alternating colour words out of $2^m$, so the expected density is $2^{1-m}$. At least one colouring attains density at least this large for every $n\\ge m$.",
+      "id": "eventual-approachability",
+      "lean_fragment": "    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∃ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * total ≤ k * scale * sikoraKucAlternatingCount m T + scale * total)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-54cb84e164ca5aec046d1dc03e8c13fc6fc53a83",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states the proposed limiting density using exact counts. It expresses both a uniform asymptotic upper bound and the existence of colourings that approach the proposed density.",
+      "credit": "Witold Sikora and Piotr Kuc posed the question and described the random colouring of a transitive tournament that supplies the lower bound.",
+      "motivation": "The paper asks how frequently a fixed number of vertices can induce a transitive set whose colours alternate. A sharp bound would determine the extremal frequency for each set size.",
+      "statement": "Let $(T,c)$ be a tournament on $n$ vertices with a vertex colouring $c:V(T)\\to\\{B,R\\}$. A set of $m$ vertices is transitive if it admits an order $x_1,\\ldots,x_m$ in which $x_i\\to x_j$ whenever $i<j$. The arcs determine this order uniquely. The set is alternating if $c(x_i)\\ne c(x_{i+1})$ for every $1\\le i<m$. Either colour may come first.\n\nWrite $\\operatorname{alt}_m(T,c)$ for the number of these sets and, for $n\\ge m$, let\n$$\n\\delta_m(T,c)=\\frac{\\operatorname{alt}_m(T,c)}{\\binom{n}{m}}.\n$$\n\n**Question 9.2(b).** Is the maximum limiting density of alternating transitive $m$-sets in 2-coloured tournaments equal to $2^{1-m}$ for every $m$?\n\nEquivalently, for each fixed integer $m\\ge 1$ and each $\\varepsilon>0$, the question asks whether both of the following hold.\n\n- **Upper bound.** For all sufficiently large $n$, every such $(T,c)$ on $n$ vertices satisfies $\\delta_m(T,c)\\le 2^{1-m}+\\varepsilon$.\n- **Approachability.** For all sufficiently large $n$, some such $(T,c)$ on $n$ vertices satisfies $\\delta_m(T,c)\\ge 2^{1-m}-\\varepsilon$.\n\nFor approachability, take a transitive tournament and give each vertex an independent fair colour. Each fixed $m$-set has two alternating colour words out of $2^m$, so the expected density is $2^{1-m}$. At least one colouring attains density at least this large for every $n\\ge m$.",
+      "title": "Maximum density of alternating transitive sets in two-coloured tournaments"
+    },
+    "zh": {
+      "contribution": "Lean 目标用精确的顶点集计数表述所问的极限密度，并写出统一的渐近上界与逼近该密度的染色存在性。",
+      "credit": "Witold Sikora 与 Piotr Kuc 提出此问，并描述了对传递竞赛图随机染色以获得下界的构造。",
+      "motivation": "论文询问固定大小的顶点集在二染色竞赛图中能以多高的比例形成交替传递集。确定最优上界即可确定每种大小的极限最大密度。",
+      "statement": "设 $(T,c)$ 是一个有 $n$ 个顶点的竞赛图，顶点染色为 $c:V(T)\\to\\{B,R\\}$。若一个 $m$ 元顶点集可排成 $x_1,\\ldots,x_m$，且每当 $i<j$ 都有 $x_i\\to x_j$，则称它为传递集。弧的方向唯一确定这个次序。若对每个 $1\\le i<m$ 都有 $c(x_i)\\ne c(x_{i+1})$，则称该传递集为交替传递集。两种颜色都可以作为首色。\n\n记这类顶点集的个数为 $\\operatorname{alt}_m(T,c)$。当 $n\\ge m$ 时，定义\n$$\n\\delta_m(T,c)=\\frac{\\operatorname{alt}_m(T,c)}{\\binom{n}{m}}.\n$$\n\n**问题 9.2(b)。** 对每个正整数 $m$，二染色竞赛图中交替传递 $m$ 元顶点集的最大极限密度是否等于 $2^{1-m}$？\n\n等价地，对每个固定的整数 $m\\ge 1$ 及每个 $\\varepsilon>0$，问下列两条是否都成立。\n\n- **上界。** 对所有充分大的 $n$，每个有 $n$ 个顶点的此类 $(T,c)$ 都满足 $\\delta_m(T,c)\\le 2^{1-m}+\\varepsilon$。\n- **可逼近性。** 对所有充分大的 $n$，存在一个有 $n$ 个顶点的此类 $(T,c)$ 满足 $\\delta_m(T,c)\\ge 2^{1-m}-\\varepsilon$。\n\n为验证可逼近性，取一个传递竞赛图，各顶点独立等概率地染为两种颜色之一。任意固定的 $m$ 元集有 $2^m$ 个等概率的颜色词，其中恰有两个交替词，因此期望密度为 $2^{1-m}$。对每个 $n\\ge m$，至少有一种染色的密度达到或超过该值。",
+      "title": "二染色竞赛图中交替传递顶点集的最大密度"
+    }
+  },
+  "repository": "lean4human/L4H-20261213-132805-D256-MaximumDensityOfAlternatingTransitiveSetsInTournaments",
+  "review_scope": {
+    "boundary_cases": "排除 m=0 和 k=0。n=m 时恰有一个候选顶点集，分母为一。m=1 时次序条件和交替条件自动满足，每个顶点都计入，极值为一。",
+    "correspondence": {
+      "conclusion": "极限最大密度等于二的 1−m 次幂。每个精度下，充分大的所有尺寸同时满足任意二染色竞赛图的上界，以及至少一个图和染色达到相应下界。",
+      "correspondence": "英文管理员文本与冻结 README 题面一致。中文题面保留定义、量词、阈值、两种首色和随机染色构造。每种语言的陈述与假设中共 32 处公式均用指定 KaTeX 渲染，公式多重集相同。Lean 原始字节与管理员记录相同，SHA-256 与冻结坐标一致。",
+      "definitions": "二元颜色函数定义于顶点。诱导子图的传递性由所有位置对的向前弧表达，交替性由每对相邻位置异色表达。计数包括两个首色的交替传递集。",
+      "hypotheses": "对任意固定的正整数集合大小，取正精度参数并令顶点数充分大。带色竞赛图允许所有定向与所有顶点颜色函数，密度分母要求顶点数至少等于集合大小。",
+      "reviewer": "site-review-OH-laGgzXHeMysaBQD0Q42_5UblU1c4F8nbO-QaoVRg",
+      "scope": "审读针对冻结修订中的问题 9.2(b)。图论、开放问题、研究论文分类与题意一致。中文与英文出处及目标登记均指向 Sikora、Kuc 和同一版论文。正式编译由题仓负责。",
+      "source_statement": "核对 arXiv:2612.14000v1 第 14 页第 9.3 节问题 9.2(b) 和第 3–4 页第 1.4 节，并以第 12 页定理 7.1 的表述核实密度分母与公平染色的精确概率。"
+    },
+    "dependencies": "数学对应由竞赛图的唯一弧向、无重子集枚举、诱导抽样平均、随机染色期望和正分母清除支持。冻结目标导入 Mathlib.Data.Fin.Basic，并使用列表操作和经典命题判定。",
+    "domains": "顶点由 Fin n 标记，颜色为 Bool。m、n、k、N 与计数都在自然数中，m 和 k 为正。用正分母将计数不等式解释为密度的实数不等式。",
+    "nonvacuity": "按标号向前定向可在每个尺寸构造竞赛图。每个适用尺寸有正数个候选集，阈值后的尺寸也始终存在。公平染色的有限平均值给出可逼近性见证。",
+    "preparer": "site-publication-54cb84e164ca5aec046d1dc03e8c13fc6fc53a83",
+    "reviewer": "site-review-OH-laGgzXHeMysaBQD0Q42_5UblU1c4F8nbO-QaoVRg",
+    "source_sha256": "407d22c1ffdbf56b46366c1b0d61a01bdd2123c852872976983bd0cc312d8855",
+    "target_digest": "bff5d4368db5cf13b0d0668996db202d032cd4d9fb7b6a70479af76acc7885f8"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Witold Sikora",
+      "Piotr Kuc"
+    ],
+    "locator": "Question 9.2(b) in Section 9.3, PDF page 14. Definitions in Section 1.4, PDF pages 3–4.",
+    "path": "README.md",
+    "prior_credit": "Witold Sikora and Piotr Kuc posed the question and described the random-colouring construction in their paper.",
+    "revision": "54cb84e164ca5aec046d1dc03e8c13fc6fc53a83",
+    "sha256": "407d22c1ffdbf56b46366c1b0d61a01bdd2123c852872976983bd0cc312d8855"
+  },
+  "source_digest": "407d22c1ffdbf56b46366c1b0d61a01bdd2123c852872976983bd0cc312d8855",
+  "sources": {
+    "README.md": {
+      "sha256": "407d22c1ffdbf56b46366c1b0d61a01bdd2123c852872976983bd0cc312d8855"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fin.Basic\n\nstructure SikoraKucColouredTournament (n : Nat) where\n  arc : Fin n → Fin n → Prop\n  loopless : ∀ v, ¬ arc v v\n  exactlyOneArc : ∀ u v, u ≠ v →\n    (arc u v ∧ ¬ arc v u) ∨ (arc v u ∧ ¬ arc u v)\n  colour : Fin n → Bool\n\ndef sikoraKucSubsetsOfSize {α : Type} : List α → Nat → List (List α)\n  | _, 0 => [[]]\n  | [], Nat.succ _ => []\n  | vertex :: rest, Nat.succ size =>\n    sikoraKucSubsetsOfSize rest (Nat.succ size) ++\n      (sikoraKucSubsetsOfSize rest size).map (List.cons vertex)\n\ndef sikoraKucVertexSets (n m : Nat) : List (List (Fin n)) :=\n  sikoraKucSubsetsOfSize (List.ofFn (fun i : Fin n => i)) m\n\ndef sikoraKucAlternating {n : Nat} (T : SikoraKucColouredTournament n)\n    (vertices : List (Fin n)) : Prop :=\n  ∃ order : Fin vertices.length → Fin n,\n    (∀ v : Fin n, v ∈ vertices ↔ ∃ i, order i = v) ∧\n    (∀ i j : Fin vertices.length, i.val < j.val → T.arc (order i) (order j)) ∧\n    (∀ i j : Fin vertices.length, j.val = i.val + 1 →\n      T.colour (order i) ≠ T.colour (order j))\n\nnoncomputable def sikoraKucAlternatingCount {n : Nat} (m : Nat)\n    (T : SikoraKucColouredTournament n) : Nat :=\n  ((sikoraKucVertexSets n m).filter (fun vertices =>\n    @decide (sikoraKucAlternating T vertices)\n      (Classical.propDecidable (sikoraKucAlternating T vertices)))).length\n\n-- At each fixed m, use the error 1/k and clear the positive denominators.\ndef wishpool_target_prop : Prop :=\n  ∀ m : Nat, 0 < m →\n    let scale : Nat := 2 ^ (m - 1)\n    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∀ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * scale * sikoraKucAlternatingCount m T ≤ (k + scale) * total) ∧\n    (∀ k : Nat, 0 < k → ∃ N : Nat, m ≤ N ∧\n      ∀ n : Nat, N ≤ n → ∃ T : SikoraKucColouredTournament n,\n        let total := (sikoraKucVertexSets n m).length\n        k * total ≤ k * scale * sikoraKucAlternatingCount m T + scale * total)\n",
+    "state": "preparing",
+    "target_digest": "bff5d4368db5cf13b0d0668996db202d032cd4d9fb7b6a70479af76acc7885f8"
+  },
+  "target_id": "proposition"
+}

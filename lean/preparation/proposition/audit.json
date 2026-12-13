@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "一个顶点时仅须排除自环，两种颜色都合法。单色的大图也在全称上界范围内。",
+      "clause": "vertex-colouring",
+      "conclusion": "任意原文竞赛图经标号和颜色编码可得到该结构，解码也总得到原文对象。",
+      "definitions": "以 Fin n 表示带标号顶点，以 Bool 的两个值分别代表蓝和红。",
+      "dependencies": "对应依赖顶点标号双射和 Bool 与蓝红二元集合的双射，计数在重标号下不变。",
+      "hypotheses": "弧无自环。二染色只要求落在二元颜色集合里，允许任一颜色完全不出现。",
+      "nonvacuity": "每个顶点数均可取按标号向前定向的图，再任选顶点染色，因此量化对象存在。",
+      "quantifiers": "对每对不同顶点要求恰有一个弧向，对每个顶点由同一函数赋予一个颜色。",
+      "scope_and_credit": "这个定义对应 Sikora 与 Kuc 第 1.4 节第 3 页，颜色赋给顶点。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "单点集有唯一的一项次序。若集合包含有向三角形，任何三点全序都会违反其中一条弧的方向。",
+      "clause": "transitive-order",
+      "conclusion": "对任意两个不同顶点，唯一弧向固定其先后关系，故形成原文的传递全序且全序唯一。",
+      "definitions": "取值集合恰是候选顶点集。不同位置若取同一顶点，向前弧条件会推出该顶点的自环，故次序是顶点集上的双射。",
+      "dependencies": "满射来自成员条件，单射来自全对向前和无自环，唯一性来自每对不同顶点的弧向互斥。",
+      "hypotheses": "候选列表来自无重顶点枚举，长度为固定的集合大小。弧满足竞赛图的无自环与互斥方向律。",
+      "nonvacuity": "取按标号向前定向的竞赛图时，每个候选顶点集均可从标号顺序得到所需的传递次序。",
+      "quantifiers": "存在一个按有限位置索引的次序。成员等价对每个顶点成立，向前弧条件对所有较早和较晚的位置成立。",
+      "scope_and_credit": "原文第 1.4 节第 3 页给出无有向三角形与逐对向前排列的等价，冻结稿采用后一表述。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "长度为一时没有相邻对，蓝点和红点都合格。偶数长度也同时允许蓝起词和红起词。",
+      "clause": "alternation-and-first-colour",
+      "conclusion": "任一正长度恰有蓝起和红起两种交替词，两种词所对应的传递集都能通过筛选。",
+      "definitions": "在 Bool 的两个值中，相邻异色唯一确定下一个颜色，因此固定首色后整个颜色词由其长度决定。",
+      "dependencies": "对应依赖全序的唯一性以及颜色值域恰有两个值。同一个顶点集只进行一次谓词判定。",
+      "hypotheses": "须先取得覆盖同一顶点集的传递次序。邻接条件用位置的后继表达，覆盖包括末位之前的最后一对。",
+      "nonvacuity": "给任意非空传递竞赛图沿全序从任一颜色开始交替着色，整组顶点就满足判词。",
+      "quantifiers": "对传递全序中每一对相邻位置要求异色，首位没有单独的颜色约束。",
+      "scope_and_credit": "第 1.4 节第 4 页的 good sets 另限定蓝起偶数词。问题 9.2(b) 用该节的全部交替传递集。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "当集合大小为一时每个单点都计入。对于更大的单色集合，相邻异色失败而贡献零。",
+      "clause": "alternating-count",
+      "conclusion": "输出恰为交替传递顶点集的数量。筛选按候选集合计数，存在次序的判定只贡献零或一。",
+      "definitions": "用经典可判定性把交替且传递的命题转成筛选条件，再取保留列表的个数作为分子。",
+      "dependencies": "精确计数依赖候选列表与定大小顶点集的一一对应，以及次序覆盖、向前弧和相邻异色的谓词定义。",
+      "hypotheses": "枚举的每个候选对应一个无重顶点集，筛选检查在该集合自身诱导的弧向和染色。",
+      "nonvacuity": "传递图中的单点总会被筛选保留。一个有两个异色顶点的竞赛图也会保留该二元集。",
+      "quantifiers": "逐一判定每个固定大小的候选列表是否存在合格次序，保留所有且仅有满足谓词的列表。",
+      "scope_and_credit": "分子对应第 1.4 节第 4 页定义的 alt_m，记号针对两种初色合计的交替传递集。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "请求大小为零时只有空集。空列表上请求正大小时没有候选。当 n 等于正的 m 时总数是一。",
+      "clause": "density-denominator",
+      "conclusion": "两支分别枚举不含和含首顶点的集合，互斥且完备。归纳得总列表长度恰为二项式系数，作为计数比例的分母。",
+      "definitions": "候选生成从无重的全部 Fin n 顶点列表开始，保留原列表顺序作为每个集合的唯一列表表示。",
+      "dependencies": "对应依赖 List.ofFn 恰列一次每个 Fin n，以及选取分支用 List.cons 保留有序列表表示。",
+      "hypotheses": "密度只在顶点数至少为集合大小时使用。上下界各自要求 N 至少为 m 且 n 至少为 N。",
+      "nonvacuity": "在 n 至少为 m 时，可选取前 m 个顶点，因此分母总数严格为正。",
+      "quantifiers": "递归在每个首顶点处分成不选与选取两支，遍历全部固定大小的顶点集。",
+      "scope_and_credit": "第 1.4 节给出分子，第 7 节定理 7.1 在第 12 页明确同一个二项式归一化。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "m=1 时 s=1，每个单点都计入且密度为一。m=0 被排除。k=0 被排除，免去零分母。",
+      "clause": "fixed-size-exact-limit",
+      "conclusion": "两支分别除以 k·s·D 得 C/D ≤ 1/s+1/k 和 C/D ≥ 1/s−1/k。实数误差推出倒数误差可取 ε=1/k，反向对任意 ε>0 取 1/k<ε 即可。",
+      "definitions": "记 C 为交替传递集计数，D 为全体候选数，s 为 scale。有限顶点数下的最大密度是所有二染色竞赛图的 C/D 的最大值。",
+      "dependencies": "在更大的竞赛图中均匀抽取 n 个顶点，每个 m 元集等概率入样，因此诱导子图的密度均值等于原图密度。有限最大值随 n 非增且有极限。两支共同把该极限确定为 1/s，即二的 1−m 次幂。",
+      "hypotheses": "m 为正数使自然数减法 m−1 正好是所需指数。每支都有 k>0 与 n≥N≥m，所以 k、s、D 均为正数。",
+      "nonvacuity": "每个 n 的标号竞赛图和顶点染色构成非空有限类，最大值可取到。随机公平染色的平均值也给出每个 n≥m 的可行下限。",
+      "quantifiers": "先固定任意正整数 m。对每个正整数 k，上界和可逼近性各有一个充分大的起点，可取两个起点的最大值。",
+      "scope_and_credit": "对应 Sikora 与 Kuc 第 9.3 节第 14 页问题 9.2(b) 的逐个固定大小的精确极值。第 7 节的泊松平均结论覆盖的是另一种范围。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "在 m=1 时 C=D，两边的不等式成立。n=N 也在需统一控制的所有尺寸中。",
+      "clause": "eventual-upper-bound",
+      "conclusion": "用正数 k·s·D 除两边即得 C/D ≤ 1/s+1/k。对任意正实误差，选倒数小于该误差的 k 即得冻结稿的上界。",
+      "definitions": "用 C 表示合格集计数，D 表示总集数，s 表示二的 m−1 次幂。上界使用 k·s·C ≤ (k+s)·D。",
+      "dependencies": "等价推导依赖全体候选的二项式计数和正性，以及目标常数 1/s 对应原文的二的 1−m 次幂。",
+      "hypotheses": "门槛至少等于集合大小，每个适用尺寸满足 n≥N≥m，图和颜色函数没有额外约束。",
+      "nonvacuity": "任何适用尺寸都存在传递竞赛图及其染色，全称结论需要控制它们和所有其他定向与染色。",
+      "quantifiers": "固定 m 和正 k 后先选择门槛 N，其后的每个 n 与该尺寸的每个二染色竞赛图都必须满足不等式。",
+      "scope_and_credit": "这是作者在问题 9.2(b) 提出的逐个大小的渐近上界，第 7 节定理 7.1 后也将其写成密度上界。门槛允许随大小和误差改变。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "m=1 时每个染色的比例都是一。n=m 时分母是一，可沿传递全序交替染色使唯一候选集通过。",
+      "clause": "eventual-approachability",
+      "conclusion": "除以正数 k·s·D 得 C/D ≥ 1/s−1/k。倒数误差趋于零，给出任意正实误差下可逼近同一个目标值。",
+      "definitions": "用 C、D 分别表示合格集计数和总数，s 表示二的 m−1 次幂。下界使用 k·D ≤ k·s·C+s·D。",
+      "dependencies": "随机论证只需顶点颜色独立且公平，跨集合的指示量可以相关。期望的线性性和有限染色平均值给出见证。",
+      "hypotheses": "k、s、D 为正数。存在量词置于 n 的全称量词内，见证允许随顶点数改变。",
+      "nonvacuity": "在任意 n≥m 的传递竞赛图上，公平独立染色使每个固定集合命中两种合格词的概率为二的 1−m 次幂。按集合求平均后，至少一种染色达到或超过该密度。",
+      "quantifiers": "对每个固定的 m 和正 k 可选门槛 N。对门槛及其后的每个 n，都可选一个该尺寸的带色竞赛图作证。",
+      "scope_and_credit": "随机染色构造见第 1.4 节第 4 页，固定集合的精确概率见第 7 节第 12 页。构造实际对每个 n≥m 给出见证。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "13103f8001d68d1e150f6c08bf5b8b1fcfc2fc064394e88bded8a58677616694",
+  "repository": "lean4human/L4H-20261213-132805-D256-MaximumDensityOfAlternatingTransitiveSetsInTournaments",
+  "reviewer_operation": "site-review-OH-laGgzXHeMysaBQD0Q42_5UblU1c4F8nbO-QaoVRg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "题面和目标覆盖原文第 14 页问题 9.2(b) 所问的每个正集合大小的精确最大极限密度。第 3 页给出顶点二染色、传递次序和交替词定义，第 4 页区分全部交替传递集与蓝起的 good sets，并给出随机染色构造。第 12 页明确二项式归一化及每个固定集合的精确交替概率。正文及目标的两个分支一起覆盖极值上界和可逼近性，并保留固定 m 后令 n 增大的顺序。两种语言的内容、分类与来源坐标均与同期登记相符。",
+  "source_digest": "407d22c1ffdbf56b46366c1b0d61a01bdd2123c852872976983bd0cc312d8855",
+  "target_id": "proposition"
+}
